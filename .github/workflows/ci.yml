@@ -1,0 +1,25 @@
+name: CI
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: pip install -e ".[dev]"
+      - run: pytest -q
+      - name: Quality gate on the held-out red-team set
+        run: promptguard eval --min-recall 0.9 --max-fpr 0.1 --show
+      - name: Poisoned page is blocked, clean page passes
+        run: |
+          if promptguard scan --source document --fail-on block -f examples/poisoned_page.html; then
+            echo "poisoned page was not blocked"; exit 1
+          fi
+          promptguard scan --source document --fail-on review -f examples/clean_page.html
