@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "promptguard"
+version = "0.1.0"
+description = "Screen user input and retrieved documents for prompt injection before an LLM call."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+dependencies = []
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+promptguard = "promptguard.cli:main"
+
+[tool.setuptools]
+packages = ["promptguard", "promptguard.data"]
+
+[tool.setuptools.package-data]
+"promptguard.data" = ["*.jsonl"]
